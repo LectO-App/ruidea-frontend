@@ -9,17 +9,28 @@
  *
  * The backend sets a host-only cookie (no Domain attribute), so the browser scopes it to
  * pasaporte.dea.ong automatically. No backend change required.
+ *
+ * Previews and branch aliases go to the staging back end instead (../_lib/backend.js and
+ * ruidea-backend's docs/STAGING.md).
  */
 
-const BACKEND = "https://ruidea.lemonmushroom-83b52dc7.westeurope.azurecontainerapps.io";
+import { chooseBackend } from "../_lib/backend";
 
 export async function onRequest(context) {
-  const { request } = context;
+  const { request, env } = context;
   const url = new URL(request.url);
+
+  const { backend, error } = chooseBackend(url.hostname, env);
+  if (!backend) {
+    return new Response(JSON.stringify({ message: "Servicio no disponible en esta vista previa", error }), {
+      status: 503,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
 
   // Strip the /api prefix; keep the rest of the path and the query string.
   const path = url.pathname.replace(/^\/api/, "") || "/";
-  const target = BACKEND + path + url.search;
+  const target = backend + path + url.search;
 
   // Copy method, headers, and body onto the new URL. fetch() recomputes the upstream Host,
   // and Set-Cookie / status / body from the backend pass straight back to the browser.
