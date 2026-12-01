@@ -72,3 +72,11 @@ This section has moved here: https://facebook.github.io/create-react-app/docs/tr
 The site uses Cloudflare Web Analytics, which sets no cookies. Set `REACT_APP_CF_BEACON_TOKEN` at build time to the Web Analytics site token (Cloudflare dashboard → Analytics & Logs → Web Analytics); leave it unset in development, and nothing is loaded.
 
 The beacon reports each page's path (not its query string or hash) and its referrer. Token pages (`/verificar/…`, `/verificarEmail/…`, `/cambiarContraseña/…`) must never be reported, so `src/analytics.js` does not load the beacon on them or on a page they linked to, and turns an in-app move to one of them into a full page load that drops the beacon.
+
+## API proxy and staging
+
+In production, `functions/api/[[path]].js` (a Cloudflare Pages Function) forwards `/api/*` to the production back end. It does this only for `pasaporte.dea.ong` and `admin.pasaporte.dea.ong`.
+
+Every other host (PR previews on `*.pages.dev`, branch aliases) goes to the staging back end in the `STAGING_BACKEND_URL` Pages environment variable. If that variable is missing, is not an https URL or names a production host, the proxy answers 503 and forwards nothing. The host-to-back-end choice is in `functions/_lib/backend.js`.
+
+To set up staging (the container app, its database, synthetic data and `STAGING_BACKEND_URL`), follow ruidea-backend's [docs/STAGING.md](https://github.com/LectO-App/ruidea-backend/blob/master/docs/STAGING.md).
