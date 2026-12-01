@@ -81,3 +81,11 @@ Production builds register a Workbox service worker (`src/service-worker.js`). I
 - Each successful `GET /usuario/me` for an approved holder saves a copy of the passport in `localStorage` (`src/util/offlinePassport.js`): the name, the padded number, the share link and the save time. Nothing else.
 - The copy is deleted when the holder is no longer approved, when `/usuario/me` answers 404, on logout and by «Quitar de este móvil». A 401 keeps it, because an expired session is a time the holder may still need it.
 - Safari on iPhone deletes a site's storage after about 7 days without a visit unless it is on the home screen. The approval email carries the passport card as the fallback.
+
+## API proxy and staging
+
+In production, `functions/api/[[path]].js` (a Cloudflare Pages Function) forwards `/api/*` to the production back end. It does this only for `pasaporte.dea.ong` and `admin.pasaporte.dea.ong`.
+
+Every other host (PR previews on `*.pages.dev`, branch aliases) goes to the staging back end in the `STAGING_BACKEND_URL` Pages environment variable. If that variable is missing, is not an https URL or names a production host, the proxy answers 503 and forwards nothing. The host-to-back-end choice is in `functions/_lib/backend.js`.
+
+To set up staging (the container app, its database, synthetic data and `STAGING_BACKEND_URL`), follow ruidea-backend's [docs/STAGING.md](https://github.com/LectO-App/ruidea-backend/blob/master/docs/STAGING.md).
